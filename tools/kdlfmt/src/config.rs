@@ -1,4 +1,4 @@
-use std::fs::read_to_string;
+use std::{fs::read_to_string, iter::repeat_n};
 
 use ec4rs::property::IndentStyle;
 use kdl::{FormatConfig, KdlDocument};
@@ -72,18 +72,10 @@ impl KdlFmtConfig {
         Ok(config)
     }
 
+    /// Return the indentation prefix for a given width and type.
     pub fn get_indent(indent: usize, use_tabs: bool) -> String {
-        let mut spaces = String::new();
-
-        for _ in 0..indent {
-            if use_tabs {
-                spaces.push('\t');
-            } else {
-                spaces.push(' ');
-            }
-        }
-
-        spaces
+        let char = if use_tabs { '\t' } else { ' ' };
+        repeat_n(char, indent).collect()
     }
 
     pub const fn indent_size_key() -> &'static str {
