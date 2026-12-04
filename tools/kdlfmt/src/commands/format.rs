@@ -2,7 +2,7 @@ use crate::{
     cli::{FormatCommandArguments, read_stdin},
     config::KdlFmtConfig,
     error::KdlFmtError,
-    fs::{KDL_FILE_EXTENSION, setup_walker},
+    fs::{is_kdl_file, setup_walker},
     kdl::{format_kdl, parse_kdl},
     terminal::{print_format_changed_file, print_format_finished, print_format_unchanged_file},
 };
@@ -47,11 +47,7 @@ fn run_from_args(args: &FormatCommandArguments, config: &KdlFmtConfig) -> Result
 
         let file_path = entry.path();
 
-        if file_path.is_file()
-            && file_path
-                .extension()
-                .is_some_and(|ft| ft == KDL_FILE_EXTENSION)
-        {
+        if is_kdl_file(&entry) {
             let input =
                 std::fs::read_to_string(file_path).map_err(|source| KdlFmtError::Io { source })?;
 

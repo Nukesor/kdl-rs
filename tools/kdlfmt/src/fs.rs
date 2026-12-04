@@ -21,3 +21,19 @@ pub fn setup_walker(mut paths: Vec<std::path::PathBuf>) -> Flatten<ignore::Walk>
         .build()
         .flatten()
 }
+
+/// Returns whether a walked entry is a kdl file that should be processed.
+pub fn is_kdl_file(entry: &ignore::DirEntry) -> bool {
+    let path = entry.path();
+
+    // Only parse files
+    if !path.is_file() {
+        return false;
+    }
+
+    // In case of `depth == 0`, this file was explicitly specified and should always be linted.
+    entry.depth() == 0 ||
+    // For all cases where a directory is walked (i.e. `depth >= 1`), only `.kdl` files should be
+    // checked.
+        path.extension().is_some_and(|ft| ft == KDL_FILE_EXTENSION)
+}

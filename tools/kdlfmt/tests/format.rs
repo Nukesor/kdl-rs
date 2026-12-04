@@ -272,6 +272,29 @@ mod auto {
             .failure()
             .stderr(predicates::str::contains("Error parsing content"));
     }
+
+    /// Make sure that files without kdl extension are also formatted if they're explicitly specified.
+    #[rstest]
+    #[case::v1(BROKEN_V1_CODE, FORMATTED_V1_CODE)]
+    #[case::v2(BROKEN_V2_CODE, FORMATTED_V2_CODE)]
+    fn formats_explicit_file_without_kdl_extension(
+        #[case] broken: &str,
+        #[case] formatted: &str,
+    ) -> std::io::Result<()> {
+        let dir = tempfile::tempdir()?;
+
+        let explicit = dir.path().join("file_with_no_kdl_extension");
+        std::fs::write(&explicit, broken)?;
+
+        format_command(Some(dir.path()))
+            .arg(&explicit)
+            .assert()
+            .success();
+
+        assert_eq!(std::fs::read_to_string(&explicit)?, formatted);
+
+        Ok(())
+    }
 }
 
 #[cfg(test)]
