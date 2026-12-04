@@ -27,7 +27,7 @@ mod auto {
 
     use crate::{
         BROKEN_V1_CODE, BROKEN_V2_CODE, FORMATTED_V1_CODE, FORMATTED_V2_CODE, INVALID_V1_CODE,
-        INVALID_V2_CODE, check_command, setup_test_input,
+        INVALID_V2_CODE, assert_cmd_snapshot, check_command, setup_test_input,
     };
 
     #[rstest]
@@ -127,21 +127,17 @@ mod auto {
         Ok(())
     }
 
-    #[test]
-    fn it_should_fail_if_kdl_is_invalid_stdin() {
-        check_command(None)
+    #[rstest]
+    #[case::v1("parse_error_auto_v1", INVALID_V1_CODE)]
+    #[case::v2("parse_error_auto_v2", INVALID_V2_CODE)]
+    fn it_should_fail_if_kdl_is_invalid_stdin(#[case] snapshot_name: &str, #[case] invalid: &str) {
+        let assert = check_command(None)
             .arg("--stdin")
-            .write_stdin(INVALID_V1_CODE)
+            .write_stdin(invalid)
             .assert()
-            .failure()
-            .stderr(predicates::str::contains("Error parsing content"));
+            .failure();
 
-        check_command(None)
-            .arg("--stdin")
-            .write_stdin(INVALID_V2_CODE)
-            .assert()
-            .failure()
-            .stderr(predicates::str::contains("Error parsing content"));
+        assert_cmd_snapshot(snapshot_name, &assert);
     }
 }
 
@@ -151,7 +147,7 @@ mod explicit_version {
 
     use crate::{
         BROKEN_V1_CODE, BROKEN_V2_CODE, FORMATTED_V1_CODE, FORMATTED_V2_CODE, INVALID_V1_CODE,
-        INVALID_V2_CODE, check_command, setup_test_input,
+        INVALID_V2_CODE, assert_cmd_snapshot, check_command, setup_test_input,
     };
 
     #[rstest]
@@ -289,13 +285,14 @@ mod explicit_version {
     #[case::v1("v1", INVALID_V1_CODE)]
     #[case::v2("v2", INVALID_V2_CODE)]
     fn it_should_fail_if_kdl_is_invalid_stdin(#[case] kdl_version: &str, #[case] invalid: &str) {
-        check_command(None)
+        let assert = check_command(None)
             .arg("--kdl-version")
             .arg(kdl_version)
             .arg("--stdin")
             .write_stdin(invalid)
             .assert()
-            .failure()
-            .stderr(predicates::str::contains("Error parsing content"));
+            .failure();
+
+        assert_cmd_snapshot(&format!("parse_error_{kdl_version}"), &assert);
     }
 }

@@ -1,0 +1,15 @@
+---
+source: tools/kdlfmt/tests/shared/mod.rs
+expression: stderr
+---
+Error parsing content -   × Failed to parse KDL document
+
+Error: 
+  × Expected property value
+   ╭─[3:22]
+ 2 │     child "3" option=#true
+ 3 │     child "4" option=
+   ·                      ▲
+   ·                      ╰── not property value
+ 4 │ }
+   ╰────

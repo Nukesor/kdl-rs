@@ -1,0 +1,17 @@
+---
+source: tools/kdlfmt/tests/shared/mod.rs
+expression: stderr
+---
+Error parsing content -   × Failed to parse KDL document
+
+Error: 
+  × Expected property value.
+   ╭─[2:22]
+ 1 │ world {
+ 2 │     child "3" option=#true
+   ·                      ▲
+   ·                      ╰── invalid value
+ 3 │     child "4" option=
+   ╰────
+  help: Please refer to https://github.com/kdl-org/kdl/blob/main/SPEC.md#value
+        for valid KDL value syntaxes.
