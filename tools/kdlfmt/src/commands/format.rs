@@ -11,7 +11,7 @@ fn run_from_stdin(args: &FormatCommandArguments, config: &KdlFmtConfig) -> Resul
     let input = read_stdin().map_err(|source| KdlFmtError::ReadStdin { source })?;
 
     let (parsed, version) = parse_kdl(&input, args.kdl_version)
-        .map_err(|source| KdlFmtError::ParseKdl { path: None, source })?;
+        .map_err(|report| KdlFmtError::ParseKdl { path: None, report })?;
 
     let actual_config =
         KdlFmtConfig::get_editorconfig_or_default(config, &std::path::PathBuf::from("dummy.kdl"));
@@ -56,9 +56,9 @@ fn run_from_args(args: &FormatCommandArguments, config: &KdlFmtConfig) -> Result
                 std::fs::read_to_string(file_path).map_err(|source| KdlFmtError::Io { source })?;
 
             let (parsed, version) =
-                parse_kdl(&input, args.kdl_version).map_err(|source| KdlFmtError::ParseKdl {
+                parse_kdl(&input, args.kdl_version).map_err(|report| KdlFmtError::ParseKdl {
                     path: Some(file_path.to_path_buf()),
-                    source,
+                    report,
                 })?;
 
             let actual_config = KdlFmtConfig::get_editorconfig_or_default(

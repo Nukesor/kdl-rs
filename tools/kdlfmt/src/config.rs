@@ -48,7 +48,7 @@ impl KdlFmtConfig {
         if let Some(config_str) = config_result {
             // TODO: custom parse error
             let doc = Self::parse_config(&config_str)
-                .map_err(|source| KdlFmtError::ParseKdl { path: None, source })?;
+                .map_err(|report| KdlFmtError::ParseKdl { path: None, report })?;
 
             if doc
                 .get_arg(Self::use_tabs_key())
