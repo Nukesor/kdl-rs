@@ -39,9 +39,9 @@ fn run_from_args(args: &FormatCommandArguments, config: &KdlFmtConfig) -> Result
         paths.push(PathBuf::from(path));
     }
 
-    // TODO: If no parameters are given, we should pick the CWD as default directory.
+    // If no parameters are given, default to the current working directory.
     if paths.is_empty() {
-        return Ok(());
+        paths.push(PathBuf::from("./"));
     }
 
     let walker = setup_walker(paths);

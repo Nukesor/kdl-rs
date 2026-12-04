@@ -43,9 +43,9 @@ pub fn run_from_args(
         paths.push(PathBuf::from(path));
     }
 
-    // TODO: If no parameters are given, we should pick the CWD as default directory.
+    // If no parameters are given, default to the current working directory.
     if paths.is_empty() {
-        return Ok(());
+        paths.push(PathBuf::from("./"));
     }
 
     let walker = setup_walker(paths);
