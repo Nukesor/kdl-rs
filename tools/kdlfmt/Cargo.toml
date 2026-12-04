@@ -6,7 +6,6 @@ edition = "2024"
 description = "A code formatter for kdl documents."
 documentation = "https://github.com/kdl-org/kdl-rs/tree/main/tools/kdlfmt#readme"
 readme = "README.md"
-homepage = "https://github.com/kdl-org/kdl-rs/tree/main/tools/kdlfmt#readme"
 repository = "https://github.com/kdl-org/kdl-rs"
 license = "MIT"
 keywords = ["code-formatter", "formatter", "kdl", "pretty-printing"]

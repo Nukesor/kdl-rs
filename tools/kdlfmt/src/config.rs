@@ -1,3 +1,5 @@
+use std::fs::read_to_string;
+
 use ec4rs::property::IndentStyle;
 use kdl::{FormatConfig, KdlDocument};
 
@@ -32,15 +34,21 @@ impl KdlFmtConfig {
     pub fn load(path: Option<&std::path::PathBuf>) -> Result<Self, KdlFmtError> {
         let mut config = Self::default();
 
-        let config_result = path.map_or_else(
-            || std::fs::read_to_string(Self::filename()),
-            std::fs::read_to_string,
-        );
+        // An explicitly provided config path must be readable.
+        // Without one, the config in the current directory is used if it exists.
+        let config_result = match path {
+            Some(path) => Some(read_to_string(path).map_err(|source| KdlFmtError::IoPath {
+                path: path.into(),
+                context: "reading config file".into(),
+                source,
+            })?),
+            None => read_to_string(Self::filename()).ok(),
+        };
 
-        if let Ok(config_str) = config_result {
+        if let Some(config_str) = config_result {
             // TODO: custom parse error
             let doc = Self::parse_config(&config_str)
-                .map_err(|error| KdlFmtError::ParseKdl(None, error))?;
+                .map_err(|source| KdlFmtError::ParseKdl { path: None, source })?;
 
             if doc
                 .get_arg(Self::use_tabs_key())

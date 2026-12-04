@@ -8,10 +8,10 @@ use crate::{
 };
 
 fn run_from_stdin(args: &FormatCommandArguments, config: &KdlFmtConfig) -> Result<(), KdlFmtError> {
-    let input = read_stdin().map_err(KdlFmtError::ReadStdin)?;
+    let input = read_stdin().map_err(|source| KdlFmtError::ReadStdin { source })?;
 
-    let (parsed, version) =
-        parse_kdl(&input, args.kdl_version).map_err(|error| KdlFmtError::ParseKdl(None, error))?;
+    let (parsed, version) = parse_kdl(&input, args.kdl_version)
+        .map_err(|source| KdlFmtError::ParseKdl { path: None, source })?;
 
     let actual_config =
         KdlFmtConfig::get_editorconfig_or_default(config, &std::path::PathBuf::from("dummy.kdl"));
@@ -53,10 +53,14 @@ pub fn run_from_args(
                 .extension()
                 .is_some_and(|ft| ft == KDL_FILE_EXTENSION)
         {
-            let input = std::fs::read_to_string(file_path).map_err(KdlFmtError::Io)?;
+            let input =
+                std::fs::read_to_string(file_path).map_err(|source| KdlFmtError::Io { source })?;
 
-            let (parsed, version) = parse_kdl(&input, args.kdl_version)
-                .map_err(|error| KdlFmtError::ParseKdl(Some(file_path.to_path_buf()), error))?;
+            let (parsed, version) =
+                parse_kdl(&input, args.kdl_version).map_err(|source| KdlFmtError::ParseKdl {
+                    path: Some(file_path.to_path_buf()),
+                    source,
+                })?;
 
             let actual_config = KdlFmtConfig::get_editorconfig_or_default(
                 config,

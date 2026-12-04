@@ -3,7 +3,11 @@ use crate::{cli::InitCommandArguments, config::KdlFmtConfig, error::KdlFmtError,
 pub fn run(args: &InitCommandArguments) -> Result<(), KdlFmtError> {
     let config_path = std::path::Path::new(KdlFmtConfig::filename());
 
-    if !args.force && config_path.try_exists().map_err(KdlFmtError::Io)? {
+    if !args.force
+        && config_path
+            .try_exists()
+            .map_err(|source| KdlFmtError::Io { source })?
+    {
         return Err(KdlFmtError::ConfigAlreadyExist);
     }
 
@@ -25,5 +29,5 @@ pub fn run(args: &InitCommandArguments) -> Result<(), KdlFmtError> {
 
     let doc = format_kdl(doc, &format_config, args.kdl_version.unwrap_or_default());
 
-    std::fs::write(config_path, &doc).map_err(KdlFmtError::Io)
+    std::fs::write(config_path, &doc).map_err(|source| KdlFmtError::Io { source })
 }
