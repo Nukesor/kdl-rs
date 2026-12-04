@@ -8,26 +8,19 @@ pub fn run(args: &ShellCompletionCommandArguments, buffer: &mut impl std::io::Wr
 
     let cmd_name = cmd.get_name().to_string();
 
-    match args.shell {
-        Shell::Bash => {
-            generate(clap_complete::Shell::Bash, &mut cmd, cmd_name, buffer);
-        }
-        Shell::Elvish => {
-            generate(clap_complete::Shell::Elvish, &mut cmd, cmd_name, buffer);
-        }
-        Shell::Fish => {
-            generate(clap_complete::Shell::Fish, &mut cmd, cmd_name, buffer);
-        }
+    let shell = match args.shell {
+        Shell::Bash => clap_complete::Shell::Bash,
+        Shell::Elvish => clap_complete::Shell::Elvish,
+        Shell::Fish => clap_complete::Shell::Fish,
+        Shell::Powershell => clap_complete::Shell::PowerShell,
+        Shell::Zsh => clap_complete::Shell::Zsh,
+        // Nushell has its own generator type, so it needs a bit of special handling.
         Shell::Nushell => {
-            generate(clap_complete_nushell::Nushell, &mut cmd, cmd_name, buffer);
+            return generate(clap_complete_nushell::Nushell, &mut cmd, cmd_name, buffer);
         }
-        Shell::Powershell => {
-            generate(clap_complete::Shell::PowerShell, &mut cmd, cmd_name, buffer);
-        }
-        Shell::Zsh => {
-            generate(clap_complete::Shell::Zsh, &mut cmd, cmd_name, buffer);
-        }
-    }
+    };
+
+    generate(shell, &mut cmd, cmd_name, buffer);
 }
 
 #[cfg(test)]
