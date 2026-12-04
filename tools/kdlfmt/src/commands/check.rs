@@ -54,34 +54,37 @@ pub fn run_from_args(
     for entry in walker {
         let file_path = entry.path();
 
-        if is_kdl_file(&entry) {
-            let input = read_to_string(file_path).map_err(|source| KdlFmtError::IoPath {
-                path: file_path.into(),
-                context: "reading file".into(),
-                source,
+        // Skip all non-kdl files
+        if !is_kdl_file(&entry) {
+            continue;
+        }
+
+        let input = read_to_string(file_path).map_err(|source| KdlFmtError::IoPath {
+            path: file_path.into(),
+            context: "reading file".into(),
+            source,
+        })?;
+
+        let (parsed, version) =
+            parse_kdl(&input, args.kdl_version).map_err(|report| KdlFmtError::ParseKdl {
+                path: Some(file_path.to_path_buf()),
+                report,
             })?;
 
-            let (parsed, version) =
-                parse_kdl(&input, args.kdl_version).map_err(|report| KdlFmtError::ParseKdl {
-                    path: Some(file_path.to_path_buf()),
-                    report,
-                })?;
+        // Determine the formatting config that applies to the location of the given file.
+        // Each file might have its own kdlfmt config or its own editorconfig override, which is
+        // why we need to check this for every file.
+        let actual_config =
+            KdlFmtConfig::get_editorconfig_or_default(config, &PathBuf::from(entry.path()));
+        let format_config = actual_config.get_formatter_config();
 
-            // Determine the formatting config that applies to the location of the given file.
-            // Each file might have its own kdlfmt config or its own editorconfig override, which is
-            // why we need to check this for every file.
-            let actual_config =
-                KdlFmtConfig::get_editorconfig_or_default(config, &PathBuf::from(entry.path()));
-            let format_config = actual_config.get_formatter_config();
+        // Run the actual formatter logic
+        let formatted = format_kdl(parsed, &format_config, version);
 
-            // Run the actual formatter logic
-            let formatted = format_kdl(parsed, &format_config, version);
+        if formatted != input {
+            print_check_changed_file(file_path);
 
-            if formatted != input {
-                print_check_changed_file(file_path);
-
-                file_count += 1;
-            }
+            file_count += 1;
         }
     }
 
