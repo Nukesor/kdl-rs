@@ -2,8 +2,6 @@ use std::path::PathBuf;
 
 #[derive(Debug, thiserror::Error)]
 pub enum KdlFmtError {
-    #[error(transparent)]
-    Io { source: std::io::Error },
     #[error("I/O Error while {context} at {path:?}:\n{source}")]
     IoPath {
         path: PathBuf,

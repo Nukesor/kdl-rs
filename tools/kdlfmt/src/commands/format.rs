@@ -54,8 +54,11 @@ fn run_from_args(args: &FormatCommandArguments, config: &KdlFmtConfig) -> Result
         let file_path = entry.path();
 
         if is_kdl_file(&entry) {
-            let input =
-                fs::read_to_string(file_path).map_err(|source| KdlFmtError::Io { source })?;
+            let input = fs::read_to_string(file_path).map_err(|source| KdlFmtError::IoPath {
+                path: file_path.into(),
+                context: "reading file".into(),
+                source,
+            })?;
 
             let (parsed, version) =
                 parse_kdl(&input, args.kdl_version).map_err(|report| KdlFmtError::ParseKdl {
@@ -80,7 +83,11 @@ fn run_from_args(args: &FormatCommandArguments, config: &KdlFmtConfig) -> Result
             if formatted == input {
                 print_format_unchanged_file(file_path, time_elapsed);
             } else {
-                fs::write(file_path, &formatted).map_err(|source| KdlFmtError::Io { source })?;
+                fs::write(file_path, &formatted).map_err(|source| KdlFmtError::IoPath {
+                    path: file_path.into(),
+                    context: "writing formatted file".into(),
+                    source,
+                })?;
                 print_format_changed_file(file_path, time_elapsed);
             }
 

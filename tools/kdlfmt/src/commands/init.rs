@@ -10,7 +10,11 @@ pub fn run(args: &InitCommandArguments) -> Result<(), KdlFmtError> {
     if !args.force
         && config_path
             .try_exists()
-            .map_err(|source| KdlFmtError::Io { source })?
+            .map_err(|source| KdlFmtError::IoPath {
+                path: config_path.into(),
+                context: "checking for an existing config file".into(),
+                source,
+            })?
     {
         return Err(KdlFmtError::ConfigAlreadyExist);
     }
@@ -33,5 +37,9 @@ pub fn run(args: &InitCommandArguments) -> Result<(), KdlFmtError> {
 
     let doc = format_kdl(doc, &format_config, args.kdl_version.unwrap_or_default());
 
-    fs::write(config_path, &doc).map_err(|source| KdlFmtError::Io { source })
+    fs::write(config_path, &doc).map_err(|source| KdlFmtError::IoPath {
+        path: config_path.into(),
+        context: "writing config file".into(),
+        source,
+    })
 }

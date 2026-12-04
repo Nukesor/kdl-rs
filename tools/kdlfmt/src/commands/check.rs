@@ -55,7 +55,11 @@ pub fn run_from_args(
         let file_path = entry.path();
 
         if is_kdl_file(&entry) {
-            let input = read_to_string(file_path).map_err(|source| KdlFmtError::Io { source })?;
+            let input = read_to_string(file_path).map_err(|source| KdlFmtError::IoPath {
+                path: file_path.into(),
+                context: "reading file".into(),
+                source,
+            })?;
 
             let (parsed, version) =
                 parse_kdl(&input, args.kdl_version).map_err(|report| KdlFmtError::ParseKdl {
