@@ -5,13 +5,11 @@ expression: stderr
 Error parsing content -   × Failed to parse KDL document
 
 Error: 
-  × Expected property value.
-   ╭─[2:22]
- 1 │ world {
+  × Expected property value
+   ╭─[3:22]
  2 │     child "3" option=#true
-   ·                      ▲
-   ·                      ╰── invalid value
  3 │     child "4" option=
+   ·                      ▲
+   ·                      ╰── not property value
+ 4 │ }
    ╰────
-  help: Please refer to https://github.com/kdl-org/kdl/blob/main/SPEC.md#value
-        for valid KDL value syntaxes.
