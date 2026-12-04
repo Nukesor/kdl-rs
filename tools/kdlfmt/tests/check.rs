@@ -196,20 +196,28 @@ mod auto {
 }
 
 #[cfg(test)]
-mod v1 {
+mod explicit_version {
+    use rstest::rstest;
+
     use crate::{
-        BROKEN_V1_CODE, FORMATTED_V1_CODE, INVALID_V1_CODE, check_command, setup_test_input,
+        BROKEN_V1_CODE, BROKEN_V2_CODE, FORMATTED_V1_CODE, FORMATTED_V2_CODE, INVALID_V1_CODE,
+        INVALID_V2_CODE, check_command, setup_test_input,
     };
 
-    #[test]
-    fn success_with_formatted_input() -> std::io::Result<()> {
+    #[rstest]
+    #[case::v1("v1", FORMATTED_V1_CODE)]
+    #[case::v2("v2", FORMATTED_V2_CODE)]
+    fn success_with_formatted_input(
+        #[case] kdl_version: &str,
+        #[case] formatted: &str,
+    ) -> std::io::Result<()> {
         let dir = tempfile::tempdir()?;
 
-        let file = setup_test_input(dir.path(), FORMATTED_V1_CODE)?;
+        let file = setup_test_input(dir.path(), formatted)?;
 
         check_command(Some(dir.path()))
             .arg("--kdl-version")
-            .arg("v1")
+            .arg(kdl_version)
             .arg(file.path())
             .assert()
             .success();
@@ -217,66 +225,82 @@ mod v1 {
         Ok(())
     }
 
-    #[test]
-    fn success_with_formatted_input_stdin() {
+    #[rstest]
+    #[case::v1("v1", FORMATTED_V1_CODE)]
+    #[case::v2("v2", FORMATTED_V2_CODE)]
+    fn success_with_formatted_input_stdin(#[case] kdl_version: &str, #[case] formatted: &str) {
         check_command(None)
             .arg("--kdl-version")
-            .arg("v1")
+            .arg(kdl_version)
             .arg("--stdin")
-            .write_stdin(FORMATTED_V1_CODE)
+            .write_stdin(formatted)
             .assert()
             .success();
     }
 
-    #[test]
-    fn fail_with_unformatted_input() -> std::io::Result<()> {
+    #[rstest]
+    #[case::v1("v1", BROKEN_V1_CODE)]
+    #[case::v2("v2", BROKEN_V2_CODE)]
+    fn fail_with_unformatted_input(
+        #[case] kdl_version: &str,
+        #[case] broken: &str,
+    ) -> std::io::Result<()> {
         let dir = tempfile::tempdir()?;
 
-        let file = setup_test_input(dir.path(), BROKEN_V1_CODE)?;
+        let file = setup_test_input(dir.path(), broken)?;
 
         check_command(Some(dir.path()))
             .arg("--kdl-version")
-            .arg("v1")
+            .arg(kdl_version)
             .arg(file.path())
             .assert()
             .failure();
 
         let content_after = std::fs::read_to_string(file.path())?;
-        assert_eq!(content_after, BROKEN_V1_CODE);
+        assert_eq!(content_after, broken);
 
         Ok(())
     }
 
-    #[test]
-    fn fail_with_unformatted_input_stdin() {
+    #[rstest]
+    #[case::v1("v1", BROKEN_V1_CODE)]
+    #[case::v2("v2", BROKEN_V2_CODE)]
+    fn fail_with_unformatted_input_stdin(#[case] kdl_version: &str, #[case] broken: &str) {
         check_command(None)
             .arg("--kdl-version")
-            .arg("v1")
+            .arg(kdl_version)
             .arg("--stdin")
-            .write_stdin(BROKEN_V1_CODE)
+            .write_stdin(broken)
             .assert()
             .failure();
     }
 
-    #[test]
-    fn do_nothing_without_input() {
+    #[rstest]
+    #[case::v1("v1")]
+    #[case::v2("v2")]
+    fn do_nothing_without_input(#[case] kdl_version: &str) {
         check_command(None)
             .arg("--kdl-version")
-            .arg("v1")
+            .arg(kdl_version)
             .assert()
             .success();
     }
 
-    #[test]
-    fn accepts_multiple_paths() -> std::io::Result<()> {
+    #[rstest]
+    #[case::v1("v1", FORMATTED_V1_CODE)]
+    #[case::v2("v2", FORMATTED_V2_CODE)]
+    fn accepts_multiple_paths(
+        #[case] kdl_version: &str,
+        #[case] formatted: &str,
+    ) -> std::io::Result<()> {
         let dir = tempfile::tempdir()?;
 
-        let file1 = setup_test_input(dir.path(), FORMATTED_V1_CODE)?;
-        let file2 = setup_test_input(dir.path(), FORMATTED_V1_CODE)?;
+        let file1 = setup_test_input(dir.path(), formatted)?;
+        let file2 = setup_test_input(dir.path(), formatted)?;
 
         check_command(Some(dir.path()))
             .arg("--kdl-version")
-            .arg("v1")
+            .arg(kdl_version)
             .arg(file1.path())
             .arg(file2.path())
             .assert()
@@ -285,15 +309,20 @@ mod v1 {
         Ok(())
     }
 
-    #[test]
-    fn it_should_fail_if_kdl_is_invalid() -> std::io::Result<()> {
+    #[rstest]
+    #[case::v1("v1", INVALID_V1_CODE)]
+    #[case::v2("v2", INVALID_V2_CODE)]
+    fn it_should_fail_if_kdl_is_invalid(
+        #[case] kdl_version: &str,
+        #[case] invalid: &str,
+    ) -> std::io::Result<()> {
         let dir = tempfile::tempdir()?;
 
-        let file = setup_test_input(dir.path(), INVALID_V1_CODE)?;
+        let file = setup_test_input(dir.path(), invalid)?;
 
         check_command(Some(dir.path()))
             .arg("--kdl-version")
-            .arg("v1")
+            .arg(kdl_version)
             .arg(file.path())
             .assert()
             .failure()
@@ -301,146 +330,20 @@ mod v1 {
 
         let output = std::fs::read_to_string(file.path())?;
 
-        assert_eq!(output, INVALID_V1_CODE);
+        assert_eq!(output, invalid);
 
         Ok(())
     }
 
-    #[test]
-    fn it_should_fail_if_kdl_is_invalid_stdin() {
+    #[rstest]
+    #[case::v1("v1", INVALID_V1_CODE)]
+    #[case::v2("v2", INVALID_V2_CODE)]
+    fn it_should_fail_if_kdl_is_invalid_stdin(#[case] kdl_version: &str, #[case] invalid: &str) {
         check_command(None)
             .arg("--kdl-version")
-            .arg("v1")
+            .arg(kdl_version)
             .arg("--stdin")
-            .write_stdin(INVALID_V1_CODE)
-            .assert()
-            .failure()
-            .stderr(predicates::str::contains("Error parsing content"));
-    }
-}
-
-#[cfg(test)]
-mod v2 {
-    use crate::{
-        BROKEN_V2_CODE, FORMATTED_V2_CODE, INVALID_V2_CODE, check_command, setup_test_input,
-    };
-
-    #[test]
-    fn success_with_formatted_input() -> std::io::Result<()> {
-        let dir = tempfile::tempdir()?;
-
-        let file = setup_test_input(dir.path(), FORMATTED_V2_CODE)?;
-
-        check_command(Some(dir.path()))
-            .arg("--kdl-version")
-            .arg("v2")
-            .arg(file.path())
-            .assert()
-            .success();
-
-        Ok(())
-    }
-
-    #[test]
-    fn success_with_formatted_input_stdin() {
-        check_command(None)
-            .arg("--kdl-version")
-            .arg("v2")
-            .arg("--stdin")
-            .write_stdin(FORMATTED_V2_CODE)
-            .assert()
-            .success();
-    }
-
-    #[test]
-    fn fail_with_unformatted_input() -> std::io::Result<()> {
-        let dir = tempfile::tempdir()?;
-
-        let file = setup_test_input(dir.path(), BROKEN_V2_CODE)?;
-
-        check_command(Some(dir.path()))
-            .arg("--kdl-version")
-            .arg("v2")
-            .arg(file.path())
-            .assert()
-            .failure();
-
-        let content_after = std::fs::read_to_string(file.path())?;
-        assert_eq!(content_after, BROKEN_V2_CODE);
-
-        Ok(())
-    }
-
-    #[test]
-    fn fail_with_unformatted_input_stdin() {
-        check_command(None)
-            .arg("--kdl-version")
-            .arg("v2")
-            .arg("--stdin")
-            .write_stdin(BROKEN_V2_CODE)
-            .assert()
-            .failure();
-    }
-
-    #[test]
-    fn do_nothing_without_input() -> std::io::Result<()> {
-        let dir = tempfile::tempdir()?;
-
-        check_command(Some(dir.path()))
-            .arg("--kdl-version")
-            .arg("v2")
-            .assert()
-            .success();
-
-        Ok(())
-    }
-
-    #[test]
-    fn accepts_multiple_paths() -> std::io::Result<()> {
-        let dir = tempfile::tempdir()?;
-
-        let file1 = setup_test_input(dir.path(), FORMATTED_V2_CODE)?;
-        let file2 = setup_test_input(dir.path(), FORMATTED_V2_CODE)?;
-
-        check_command(Some(dir.path()))
-            .arg("--kdl-version")
-            .arg("v2")
-            .arg(file1.path())
-            .arg(file2.path())
-            .assert()
-            .success();
-
-        Ok(())
-    }
-
-    #[test]
-    fn it_should_fail_if_kdl_is_invalid() -> std::io::Result<()> {
-        let dir = tempfile::tempdir()?;
-
-        let file = setup_test_input(dir.path(), INVALID_V2_CODE)?;
-
-        check_command(Some(dir.path()))
-            .arg("--kdl-version")
-            .arg("v2")
-            .arg(file.path())
-            .assert()
-            .failure()
-            .stderr(predicates::str::contains("Error parsing file "));
-
-        let output = std::fs::read_to_string(file.path())?;
-
-        assert_eq!(output, INVALID_V2_CODE);
-
-        Ok(())
-    }
-
-    #[test]
-    fn it_should_fail_if_kdl_is_invalid_stdin() {
-        check_command(None)
-            .arg("--kdl-version")
-            .arg("v2")
-            .arg("--stdin")
-            .write_stdin(INVALID_V2_CODE)
+            .write_stdin(invalid)
             .assert()
             .failure()
             .stderr(predicates::str::contains("Error parsing content"));
