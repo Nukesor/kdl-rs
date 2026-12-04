@@ -87,7 +87,15 @@ impl KdlFmtConfig {
         repeat_n(char, indent).collect()
     }
 
-    pub fn get_editorconfig_or_default(&self, path: &std::path::Path) -> Self {
+    /// Return the config that applies for a file at the given `path`.
+    ///
+    /// If no kdlfmt file is found, we attempt to fall back to an `EditorConfig`. If one is found,
+    /// a default config is created and the following properties are deduced from the editorconfig:
+    ///
+    /// - `indent_style`
+    /// - `indent_size`
+    /// - `tab_width`
+    pub fn get_editorconfig_or_default(&self, path: &Path) -> Self {
         if !self.from_kdlfmt_file
             && let Ok(mut properties) = ec4rs::properties_of(path)
         {

@@ -4,6 +4,10 @@ const KDLFMT_IGNORE_FILE_NAME: &str = ".kdlfmtignore";
 
 pub const KDL_FILE_EXTENSION: &str = "kdl";
 
+/// Sets up the walker, traverses through all given paths.
+///
+/// Directories are traversed recursively.
+// TODO: We should probably add a parameter to disable recursive traversal.
 pub fn setup_walker(mut paths: Vec<PathBuf>) -> Flatten<ignore::Walk> {
     let path = paths.pop().unwrap_or_else(|| PathBuf::from("."));
 

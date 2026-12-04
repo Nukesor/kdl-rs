@@ -119,6 +119,7 @@ pub struct ShellCompletionCommandArguments {
     pub shell: Shell,
 }
 
+/// Helper function to read a string from [`std::io::stdin`] until EOF
 pub fn read_stdin() -> std::io::Result<String> {
     let stdin = std::io::stdin();
 
@@ -135,9 +136,9 @@ pub struct InitCommandArguments {
     #[arg(long, default_value_t = false)]
     pub force: bool,
 
-    /// kdl specification to use.
+    /// Which version of the KDL specification to use.
     ///
-    /// By default all versions are tried
+    /// By default all versions are tried.
     #[arg(long, value_enum)]
     pub kdl_version: Option<KdlVersion>,
 }
