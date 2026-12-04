@@ -81,86 +81,67 @@ fn help_arg_outputs_message() {
 #[cfg(test)]
 mod auto {
     use predicates::prelude::PredicateBooleanExt;
+    use rstest::rstest;
 
     use crate::{
         BROKEN_V1_CODE, BROKEN_V2_CODE, FORMATTED_V1_CODE, FORMATTED_V2_CODE, INVALID_V1_CODE,
         INVALID_V2_CODE, format_command, init_command, setup_test_input,
     };
 
-    #[test]
-    fn formats_broken_code() -> std::io::Result<()> {
+    #[rstest]
+    #[case::v1(BROKEN_V1_CODE, FORMATTED_V1_CODE)]
+    #[case::v2(BROKEN_V2_CODE, FORMATTED_V2_CODE)]
+    fn formats_broken_code(#[case] broken: &str, #[case] formatted: &str) -> std::io::Result<()> {
         let dir = tempfile::tempdir()?;
 
-        {
-            let file = setup_test_input(dir.path(), BROKEN_V1_CODE)?;
+        let file = setup_test_input(dir.path(), broken)?;
 
-            format_command(Some(dir.path()))
-                .arg(file.path())
-                .assert()
-                .success()
-                .stderr(predicates::str::contains("(unchanged)").not());
+        format_command(Some(dir.path()))
+            .arg(file.path())
+            .assert()
+            .success()
+            .stderr(predicates::str::contains("(unchanged)").not());
 
-            let output = std::fs::read_to_string(file.path())?;
+        let output = std::fs::read_to_string(file.path())?;
 
-            assert_eq!(output, FORMATTED_V1_CODE);
-        };
-
-        {
-            let file = setup_test_input(dir.path(), BROKEN_V2_CODE)?;
-
-            format_command(Some(dir.path()))
-                .arg(file.path())
-                .assert()
-                .success()
-                .stderr(predicates::str::contains("(unchanged)").not());
-
-            let output = std::fs::read_to_string(file.path())?;
-
-            assert_eq!(output, FORMATTED_V2_CODE);
-        };
+        assert_eq!(output, formatted);
 
         Ok(())
     }
 
-    #[test]
-    fn formats_broken_code_with_config() -> std::io::Result<()> {
+    #[rstest]
+    #[case::v1(BROKEN_V1_CODE, FORMATTED_V1_CODE)]
+    #[case::v2(BROKEN_V2_CODE, FORMATTED_V2_CODE)]
+    fn formats_broken_code_with_config(
+        #[case] broken: &str,
+        #[case] formatted: &str,
+    ) -> std::io::Result<()> {
         let dir = tempfile::tempdir()?;
 
         init_command(Some(dir.path())).assert().success();
 
-        {
-            let file = setup_test_input(dir.path(), BROKEN_V1_CODE)?;
+        let file = setup_test_input(dir.path(), broken)?;
 
-            format_command(Some(dir.path()))
-                .arg(file.path())
-                .assert()
-                .success()
-                .stderr(predicates::str::contains("(unchanged)").not());
+        format_command(Some(dir.path()))
+            .arg(file.path())
+            .assert()
+            .success()
+            .stderr(predicates::str::contains("(unchanged)").not());
 
-            let output = std::fs::read_to_string(file.path())?;
+        let output = std::fs::read_to_string(file.path())?;
 
-            assert_eq!(output, FORMATTED_V1_CODE);
-        };
-
-        {
-            let file = setup_test_input(dir.path(), BROKEN_V2_CODE)?;
-
-            format_command(Some(dir.path()))
-                .arg(file.path())
-                .assert()
-                .success()
-                .stderr(predicates::str::contains("(unchanged)").not());
-
-            let output = std::fs::read_to_string(file.path())?;
-
-            assert_eq!(output, FORMATTED_V2_CODE);
-        };
+        assert_eq!(output, formatted);
 
         Ok(())
     }
 
-    #[test]
-    fn formats_broken_code_with_config_path() -> std::io::Result<()> {
+    #[rstest]
+    #[case::v1(BROKEN_V1_CODE, FORMATTED_V1_CODE)]
+    #[case::v2(BROKEN_V2_CODE, FORMATTED_V2_CODE)]
+    fn formats_broken_code_with_config_path(
+        #[case] broken: &str,
+        #[case] formatted: &str,
+    ) -> std::io::Result<()> {
         let dir = tempfile::tempdir()?;
 
         init_command(Some(dir.path())).assert().success();
@@ -171,143 +152,87 @@ mod auto {
 
         let _ = std::fs::remove_file(dir.path().join("kdlfmt.kdl"));
 
-        {
-            let file = setup_test_input(dir.path(), BROKEN_V1_CODE)?;
+        let file = setup_test_input(dir.path(), broken)?;
 
-            format_command(Some(dir.path()))
-                .arg("--config")
-                .arg(&config_path)
-                .arg(file.path())
-                .assert()
-                .success()
-                .stderr(predicates::str::contains("(unchanged)").not());
-
-            let output = std::fs::read_to_string(file.path())?;
-
-            assert_eq!(output, FORMATTED_V1_CODE);
-        };
-
-        {
-            let file = setup_test_input(dir.path(), BROKEN_V2_CODE)?;
-
-            format_command(Some(dir.path()))
-                .arg("--config")
-                .arg(&config_path)
-                .arg(file.path())
-                .assert()
-                .success()
-                .stderr(predicates::str::contains("(unchanged)").not());
-
-            let output = std::fs::read_to_string(file.path())?;
-
-            assert_eq!(output, FORMATTED_V2_CODE);
-        };
-
-        Ok(())
-    }
-
-    #[test]
-    fn prints_if_file_wasnt_changed() -> std::io::Result<()> {
-        let dir = tempfile::tempdir()?;
-
-        {
-            let file = setup_test_input(dir.path(), FORMATTED_V1_CODE)?;
-
-            format_command(Some(dir.path()))
-                .arg(file.path())
-                .assert()
-                .success()
-                .stderr(predicates::str::contains("(unchanged)"));
-
-            let output = std::fs::read_to_string(file.path())?;
-
-            assert_eq!(output, FORMATTED_V1_CODE);
-        };
-
-        {
-            let file = setup_test_input(dir.path(), FORMATTED_V2_CODE)?;
-
-            format_command(Some(dir.path()))
-                .arg(file.path())
-                .assert()
-                .success()
-                .stderr(predicates::str::contains("(unchanged)"));
-
-            let output = std::fs::read_to_string(file.path())?;
-
-            assert_eq!(output, FORMATTED_V2_CODE);
-        };
-
-        Ok(())
-    }
-
-    #[test]
-    fn accepts_multiple_paths() -> std::io::Result<()> {
-        let dir = tempfile::tempdir()?;
-
-        {
-            let file1 = setup_test_input(dir.path(), BROKEN_V1_CODE)?;
-            let file2 = setup_test_input(dir.path(), BROKEN_V1_CODE)?;
-
-            format_command(Some(dir.path()))
-                .arg(file1.path())
-                .arg(file2.path())
-                .assert()
-                .success();
-
-            {
-                let output = std::fs::read_to_string(file1.path())?;
-
-                assert_eq!(output, FORMATTED_V1_CODE);
-            };
-
-            {
-                let output = std::fs::read_to_string(file2.path())?;
-
-                assert_eq!(output, FORMATTED_V1_CODE);
-            };
-        };
-
-        {
-            let file1 = setup_test_input(dir.path(), BROKEN_V2_CODE)?;
-            let file2 = setup_test_input(dir.path(), BROKEN_V2_CODE)?;
-
-            format_command(Some(dir.path()))
-                .arg(file1.path())
-                .arg(file2.path())
-                .assert()
-                .success();
-            {
-                let output = std::fs::read_to_string(file1.path())?;
-
-                assert_eq!(output, FORMATTED_V2_CODE);
-            };
-
-            {
-                let output = std::fs::read_to_string(file2.path())?;
-
-                assert_eq!(output, FORMATTED_V2_CODE);
-            };
-        };
-
-        Ok(())
-    }
-
-    #[test]
-    fn formats_broken_code_stdin() {
-        format_command(None)
-            .arg("--stdin")
-            .write_stdin(BROKEN_V1_CODE)
+        format_command(Some(dir.path()))
+            .arg("--config")
+            .arg(&config_path)
+            .arg(file.path())
             .assert()
             .success()
-            .stdout(predicates::str::contains(FORMATTED_V1_CODE));
+            .stderr(predicates::str::contains("(unchanged)").not());
 
-        format_command(None)
-            .arg("--stdin")
-            .write_stdin(BROKEN_V2_CODE)
+        let output = std::fs::read_to_string(file.path())?;
+
+        assert_eq!(output, formatted);
+
+        Ok(())
+    }
+
+    #[rstest]
+    #[case::v1(FORMATTED_V1_CODE)]
+    #[case::v2(FORMATTED_V2_CODE)]
+    fn prints_if_file_wasnt_changed(#[case] formatted: &str) -> std::io::Result<()> {
+        let dir = tempfile::tempdir()?;
+
+        let file = setup_test_input(dir.path(), formatted)?;
+
+        format_command(Some(dir.path()))
+            .arg(file.path())
             .assert()
             .success()
-            .stdout(predicates::str::contains(FORMATTED_V2_CODE));
+            .stderr(predicates::str::contains("(unchanged)"));
+
+        let output = std::fs::read_to_string(file.path())?;
+
+        assert_eq!(output, formatted);
+
+        Ok(())
+    }
+
+    #[rstest]
+    #[case::v1(BROKEN_V1_CODE, FORMATTED_V1_CODE)]
+    #[case::v2(BROKEN_V2_CODE, FORMATTED_V2_CODE)]
+    fn accepts_multiple_paths(
+        #[case] broken: &str,
+        #[case] formatted: &str,
+    ) -> std::io::Result<()> {
+        let dir = tempfile::tempdir()?;
+
+        let file1 = setup_test_input(dir.path(), broken)?;
+        let file2 = setup_test_input(dir.path(), broken)?;
+
+        format_command(Some(dir.path()))
+            .arg(file1.path())
+            .arg(file2.path())
+            .assert()
+            .success();
+
+        {
+            let output = std::fs::read_to_string(file1.path())?;
+
+            assert_eq!(output, formatted);
+        };
+
+        {
+            let output = std::fs::read_to_string(file2.path())?;
+
+            assert_eq!(output, formatted);
+        };
+
+        Ok(())
+    }
+
+    #[rstest]
+    #[case::v1(BROKEN_V1_CODE, FORMATTED_V1_CODE)]
+    #[case::v2(BROKEN_V2_CODE, FORMATTED_V2_CODE)]
+    fn formats_broken_code_stdin(#[case] broken: &str, #[case] formatted: &str) {
+        format_command(None)
+            .arg("--stdin")
+            .write_stdin(broken)
+            .assert()
+            .success()
+            .stdout(predicates::str::contains(formatted));
     }
 
     #[test]
@@ -315,53 +240,34 @@ mod auto {
         format_command(None).assert().success();
     }
 
-    #[test]
-    fn it_should_fail_if_kdl_is_invalid() -> std::io::Result<()> {
+    #[rstest]
+    #[case::v1(INVALID_V1_CODE)]
+    #[case::v2(INVALID_V2_CODE)]
+    fn it_should_fail_if_kdl_is_invalid(#[case] invalid: &str) -> std::io::Result<()> {
         let dir = tempfile::tempdir()?;
 
-        {
-            let file = setup_test_input(dir.path(), INVALID_V1_CODE)?;
+        let file = setup_test_input(dir.path(), invalid)?;
 
-            format_command(Some(dir.path()))
-                .arg(file.path())
-                .assert()
-                .failure()
-                .stderr(predicates::str::contains("Error parsing file "));
+        format_command(Some(dir.path()))
+            .arg(file.path())
+            .assert()
+            .failure()
+            .stderr(predicates::str::contains("Error parsing file "));
 
-            let output = std::fs::read_to_string(file.path())?;
+        let output = std::fs::read_to_string(file.path())?;
 
-            assert_eq!(output, INVALID_V1_CODE);
-        };
-
-        {
-            let file = setup_test_input(dir.path(), INVALID_V2_CODE)?;
-
-            format_command(Some(dir.path()))
-                .arg(file.path())
-                .assert()
-                .failure()
-                .stderr(predicates::str::contains("Error parsing file "));
-
-            let output = std::fs::read_to_string(file.path())?;
-
-            assert_eq!(output, INVALID_V2_CODE);
-        };
+        assert_eq!(output, invalid);
 
         Ok(())
     }
 
-    #[test]
-    fn it_should_fail_if_kdl_is_invalid_stdin() {
+    #[rstest]
+    #[case::v1(INVALID_V1_CODE)]
+    #[case::v2(INVALID_V2_CODE)]
+    fn it_should_fail_if_kdl_is_invalid_stdin(#[case] invalid: &str) {
         format_command(None)
             .arg("--stdin")
-            .write_stdin(INVALID_V1_CODE)
-            .assert()
-            .failure()
-            .stderr(predicates::str::contains("Error parsing content"));
-
-        format_command(None)
-            .arg("--stdin")
-            .write_stdin(INVALID_V2_CODE)
+            .write_stdin(invalid)
             .assert()
             .failure()
             .stderr(predicates::str::contains("Error parsing content"));
