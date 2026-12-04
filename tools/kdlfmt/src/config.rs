@@ -1,6 +1,10 @@
-use std::{fs::read_to_string, iter::repeat_n};
+use std::{
+    fs::read_to_string,
+    iter::repeat_n,
+    path::{Path, PathBuf},
+};
 
-use ec4rs::property::IndentStyle;
+use ec4rs::property::{IndentSize, IndentStyle, TabWidth};
 use kdl::{FormatConfig, KdlDocument};
 
 use crate::{error::KdlFmtError, kdl::parse_kdl};
@@ -36,7 +40,7 @@ impl KdlFmtConfig {
         parse_kdl(config, None).map(|(doc, _version)| doc)
     }
 
-    pub fn load(path: Option<&std::path::PathBuf>) -> Result<Self, KdlFmtError> {
+    pub fn load(path: Option<&PathBuf>) -> Result<Self, KdlFmtError> {
         let mut config = Self::default();
 
         // An explicitly provided config path must be readable.
@@ -93,14 +97,12 @@ impl KdlFmtConfig {
                 .get::<IndentStyle>()
                 .is_ok_and(|indent_style| matches!(indent_style, IndentStyle::Tabs));
 
-            let indent_size = properties.get::<ec4rs::property::IndentSize>().map_or(
+            let indent_size = properties.get::<IndentSize>().map_or(
                 if use_tabs { 1 } else { self.indent.len() },
                 |value| match value {
-                    ec4rs::property::IndentSize::Value(value) => value,
-                    ec4rs::property::IndentSize::UseTabWidth => {
-                        if let Ok(ec4rs::property::TabWidth::Value(value)) =
-                            properties.get::<ec4rs::property::TabWidth>()
-                        {
+                    IndentSize::Value(value) => value,
+                    IndentSize::UseTabWidth => {
+                        if let Ok(TabWidth::Value(value)) = properties.get::<TabWidth>() {
                             value
                         } else {
                             1
@@ -122,6 +124,6 @@ impl KdlFmtConfig {
     }
 
     pub fn get_formatter_config(&self) -> FormatConfig<'_> {
-        kdl::FormatConfig::builder().indent(&self.indent).build()
+        FormatConfig::builder().indent(&self.indent).build()
     }
 }

@@ -1,7 +1,8 @@
 use std::io::Write;
 
 use console::style;
-use log::LevelFilter;
+use env_logger::Builder;
+use log::{Level, LevelFilter};
 
 use crate::cli::LogLevel;
 
@@ -19,7 +20,7 @@ impl From<LogLevel> for LevelFilter {
 }
 
 pub fn setup_logger(log_level: LogLevel) {
-    env_logger::Builder::from_env("KDLFMT_LOG")
+    Builder::from_env("KDLFMT_LOG")
         .filter(None, LevelFilter::Off)
         .filter_module("kdlfmt::terminal", log_level.into())
         .format_timestamp(None)
@@ -27,16 +28,16 @@ pub fn setup_logger(log_level: LogLevel) {
         .format_target(false)
         .format_level(false)
         .format(move |buf, record| match record.level() {
-            log::Level::Error => {
+            Level::Error => {
                 writeln!(buf, "{}", style(format!("{}", record.args())).red().bold())
             }
-            log::Level::Warn => writeln!(
+            Level::Warn => writeln!(
                 buf,
                 "{}",
                 style(format!("{}", record.args())).yellow().bold()
             ),
-            log::Level::Info => writeln!(buf, "{}", record.args()),
-            log::Level::Debug | log::Level::Trace => {
+            Level::Info => writeln!(buf, "{}", record.args()),
+            Level::Debug | Level::Trace => {
                 writeln!(buf, "{}", style(format!("{}", record.args())).dim())
             }
         })

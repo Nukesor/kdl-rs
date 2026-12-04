@@ -1,24 +1,26 @@
+use kdl::KdlDocument;
+
 use crate::cli::KdlVersion;
 
 pub fn parse_kdl(
     input: &str,
     version: Option<KdlVersion>,
-) -> miette::Result<(kdl::KdlDocument, KdlVersion)> {
+) -> miette::Result<(KdlDocument, KdlVersion)> {
     match version {
-        Some(KdlVersion::V1) => Ok((kdl::KdlDocument::parse_v1(input)?, KdlVersion::V1)),
-        Some(KdlVersion::V2) => Ok((kdl::KdlDocument::parse_v2(input)?, KdlVersion::V2)),
+        Some(KdlVersion::V1) => Ok((KdlDocument::parse_v1(input)?, KdlVersion::V1)),
+        Some(KdlVersion::V2) => Ok((KdlDocument::parse_v2(input)?, KdlVersion::V2)),
         None => {
-            if let Ok(v2) = kdl::KdlDocument::parse_v2(input) {
+            if let Ok(v2) = KdlDocument::parse_v2(input) {
                 Ok((v2, KdlVersion::V2))
             } else {
-                Ok((kdl::KdlDocument::parse_v1(input)?, KdlVersion::V1))
+                Ok((KdlDocument::parse_v1(input)?, KdlVersion::V1))
             }
         }
     }
 }
 
 pub fn format_kdl(
-    mut input: kdl::KdlDocument,
+    mut input: KdlDocument,
     format_config: &kdl::FormatConfig,
     version: KdlVersion,
 ) -> String {
@@ -35,6 +37,8 @@ pub fn format_kdl(
 
 #[cfg(test)]
 mod test {
+    use kdl::FormatConfig;
+
     use super::parse_kdl;
     use crate::{cli::KdlVersion, kdl::format_kdl};
 
@@ -48,7 +52,7 @@ mod test {
 
         let (doc, version) = parse_kdl(input, Some(KdlVersion::V1)).expect("it to parse valid kdl");
 
-        let formatted = format_kdl(doc, &kdl::FormatConfig::default(), version);
+        let formatted = format_kdl(doc, &FormatConfig::default(), version);
 
         assert_eq!(input, formatted);
     }

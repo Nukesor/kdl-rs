@@ -1,11 +1,11 @@
-use std::iter::Flatten;
+use std::{iter::Flatten, path::PathBuf};
 
 const KDLFMT_IGNORE_FILE_NAME: &str = ".kdlfmtignore";
 
 pub const KDL_FILE_EXTENSION: &str = "kdl";
 
-pub fn setup_walker(mut paths: Vec<std::path::PathBuf>) -> Flatten<ignore::Walk> {
-    let path = paths.pop().unwrap_or_else(|| std::path::PathBuf::from("."));
+pub fn setup_walker(mut paths: Vec<PathBuf>) -> Flatten<ignore::Walk> {
+    let path = paths.pop().unwrap_or_else(|| PathBuf::from("."));
 
     let mut walker = ignore::WalkBuilder::new(path);
 

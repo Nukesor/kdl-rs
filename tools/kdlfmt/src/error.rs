@@ -18,7 +18,7 @@ pub enum KdlFmtError {
         )
     )]
     ParseKdl {
-        path: Option<std::path::PathBuf>,
+        path: Option<PathBuf>,
         report: miette::Error,
     },
     #[error("Error reading input from stdin - {source}")]

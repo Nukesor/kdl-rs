@@ -1,3 +1,6 @@
+use core::time::Duration;
+use std::path::Path;
+
 use console::style;
 use log::{error, info, warn};
 
@@ -9,11 +12,11 @@ pub fn print_error(error: &KdlFmtError) {
     error!("{error}");
 }
 
-pub fn print_format_changed_file(path: &std::path::Path, duration: core::time::Duration) {
+pub fn print_format_changed_file(path: &Path, duration: Duration) {
     info!("{} finished in {}ms", path.display(), duration.as_millis());
 }
 
-pub fn print_format_unchanged_file(path: &std::path::Path, duration: core::time::Duration) {
+pub fn print_format_unchanged_file(path: &Path, duration: Duration) {
     info!(
         "{}",
         style(format!(
@@ -25,7 +28,7 @@ pub fn print_format_unchanged_file(path: &std::path::Path, duration: core::time:
     );
 }
 
-pub fn print_format_finished(file_count: usize, duration: core::time::Duration) {
+pub fn print_format_finished(file_count: usize, duration: Duration) {
     let millis = duration.as_millis();
 
     let time_taken = if millis > 1000 {
@@ -39,7 +42,7 @@ pub fn print_format_finished(file_count: usize, duration: core::time::Duration) 
     info!("{file_count} {file_or_files} was formatted in {time_taken}");
 }
 
-pub fn print_check_changed_file(path: &std::path::Path) {
+pub fn print_check_changed_file(path: &Path) {
     warn!(
         "{}",
         style(format!("{} is not formatted", path.display()))

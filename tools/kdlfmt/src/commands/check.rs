@@ -1,3 +1,5 @@
+use std::{fs::read_to_string, path::PathBuf};
+
 use crate::{
     cli::{FormatCommandArguments, read_stdin},
     config::KdlFmtConfig,
@@ -14,7 +16,7 @@ fn run_from_stdin(args: &FormatCommandArguments, config: &KdlFmtConfig) -> Resul
         .map_err(|report| KdlFmtError::ParseKdl { path: None, report })?;
 
     let actual_config =
-        KdlFmtConfig::get_editorconfig_or_default(config, &std::path::PathBuf::from("dummy.kdl"));
+        KdlFmtConfig::get_editorconfig_or_default(config, &PathBuf::from("dummy.kdl"));
 
     let format_config = actual_config.get_formatter_config();
 
@@ -34,7 +36,7 @@ pub fn run_from_args(
     let mut paths = Vec::new();
 
     for path in &args.input {
-        paths.push(std::path::PathBuf::from(path));
+        paths.push(PathBuf::from(path));
     }
 
     if paths.is_empty() {
@@ -49,8 +51,7 @@ pub fn run_from_args(
         let file_path = entry.path();
 
         if is_kdl_file(&entry) {
-            let input =
-                std::fs::read_to_string(file_path).map_err(|source| KdlFmtError::Io { source })?;
+            let input = read_to_string(file_path).map_err(|source| KdlFmtError::Io { source })?;
 
             let (parsed, version) =
                 parse_kdl(&input, args.kdl_version).map_err(|report| KdlFmtError::ParseKdl {
@@ -58,10 +59,8 @@ pub fn run_from_args(
                     report,
                 })?;
 
-            let actual_config = KdlFmtConfig::get_editorconfig_or_default(
-                config,
-                &std::path::PathBuf::from(entry.path()),
-            );
+            let actual_config =
+                KdlFmtConfig::get_editorconfig_or_default(config, &PathBuf::from(entry.path()));
 
             let format_config = actual_config.get_formatter_config();
 
