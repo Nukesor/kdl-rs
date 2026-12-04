@@ -1,7 +1,7 @@
 use crate::{cli::InitCommandArguments, config::KdlFmtConfig, error::KdlFmtError, kdl::format_kdl};
 
 pub fn run(args: &InitCommandArguments) -> Result<(), KdlFmtError> {
-    let config_path = std::path::Path::new(KdlFmtConfig::filename());
+    let config_path = std::path::Path::new(KdlFmtConfig::FILENAME);
 
     if !args.force
         && config_path
@@ -15,13 +15,13 @@ pub fn run(args: &InitCommandArguments) -> Result<(), KdlFmtError> {
 
     let mut doc = kdl::KdlDocument::new();
 
-    let mut indent_size_node = kdl::KdlNode::new(KdlFmtConfig::indent_size_key());
+    let mut indent_size_node = kdl::KdlNode::new(KdlFmtConfig::INDENT_SIZE_KEY);
     indent_size_node.push(kdl::KdlEntry::from(kdl::KdlValue::Integer(
         config.indent.len() as i128,
     )));
     doc.nodes_mut().push(indent_size_node);
 
-    let mut use_tab_node = kdl::KdlNode::new(KdlFmtConfig::use_tabs_key());
+    let mut use_tab_node = kdl::KdlNode::new(KdlFmtConfig::USE_TABS_KEY);
     use_tab_node.push(kdl::KdlEntry::from(kdl::KdlValue::Bool(config.use_tabs)));
     doc.nodes_mut().push(use_tab_node);
 

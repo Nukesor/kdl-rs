@@ -23,9 +23,14 @@ impl Default for KdlFmtConfig {
 }
 
 impl KdlFmtConfig {
-    pub const fn filename() -> &'static str {
-        "kdlfmt.kdl"
-    }
+    /// The name of the default kdlfmt config file.
+    pub const FILENAME: &str = "kdlfmt.kdl";
+
+    /// The name of the node that sets the indentation width.
+    pub const INDENT_SIZE_KEY: &str = "indent_size";
+
+    /// The name of the node that configures whether to use tabs for indentation.
+    pub const USE_TABS_KEY: &str = "use_tabs";
 
     fn parse_config(config: &str) -> miette::Result<KdlDocument> {
         parse_kdl(config, None).map(|(doc, _version)| doc)
@@ -42,7 +47,7 @@ impl KdlFmtConfig {
                 context: "reading config file".into(),
                 source,
             })?),
-            None => read_to_string(Self::filename()).ok(),
+            None => read_to_string(Self::FILENAME).ok(),
         };
 
         if let Some(config_str) = config_result {
@@ -51,7 +56,7 @@ impl KdlFmtConfig {
                 .map_err(|report| KdlFmtError::ParseKdl { path: None, report })?;
 
             if doc
-                .get_arg(Self::use_tabs_key())
+                .get_arg(Self::USE_TABS_KEY)
                 .and_then(kdl::KdlValue::as_bool)
                 == Some(true)
             {
@@ -61,7 +66,7 @@ impl KdlFmtConfig {
             }
 
             if let Some(indent_size) = doc
-                .get_arg(Self::indent_size_key())
+                .get_arg(Self::INDENT_SIZE_KEY)
                 .and_then(kdl::KdlValue::as_integer)
             {
                 config.indent = Self::get_indent(indent_size.max(1) as usize, config.use_tabs);
@@ -76,14 +81,6 @@ impl KdlFmtConfig {
     pub fn get_indent(indent: usize, use_tabs: bool) -> String {
         let char = if use_tabs { '\t' } else { ' ' };
         repeat_n(char, indent).collect()
-    }
-
-    pub const fn indent_size_key() -> &'static str {
-        "indent_size"
-    }
-
-    pub const fn use_tabs_key() -> &'static str {
-        "use_tabs"
     }
 
     pub fn get_editorconfig_or_default(&self, path: &std::path::Path) -> Self {
