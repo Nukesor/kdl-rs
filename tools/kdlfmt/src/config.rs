@@ -40,6 +40,10 @@ impl KdlFmtConfig {
         parse_kdl(config, None).map(|(doc, _version)| doc)
     }
 
+    /// Attempts to load a [`KdlFmtConfig`] from a given path.
+    ///
+    /// If no path is specified, we fall back to the expecte default config name in the current
+    /// directory.
     pub fn load(path: Option<&PathBuf>) -> Result<Self, KdlFmtError> {
         let mut config = Self::default();
 
@@ -54,28 +58,31 @@ impl KdlFmtConfig {
             None => read_to_string(Self::FILENAME).ok(),
         };
 
-        if let Some(config_str) = config_result {
-            // TODO: custom parse error
-            let doc = Self::parse_config(&config_str)
-                .map_err(|report| KdlFmtError::ParseKdl { path: None, report })?;
+        // Early return in case no config could be found.
+        let Some(config_str) = config_result else {
+            return Ok(config);
+        };
 
-            if doc
-                .get_arg(Self::USE_TABS_KEY)
-                .and_then(kdl::KdlValue::as_bool)
-                == Some(true)
-            {
-                config.use_tabs = true;
-                config.indent = Self::get_indent(1, true);
-                config.from_kdlfmt_file = true;
-            }
+        // TODO: custom parse error
+        let doc = Self::parse_config(&config_str)
+            .map_err(|report| KdlFmtError::ParseKdl { path: None, report })?;
 
-            if let Some(indent_size) = doc
-                .get_arg(Self::INDENT_SIZE_KEY)
-                .and_then(kdl::KdlValue::as_integer)
-            {
-                config.indent = Self::get_indent(indent_size.max(1) as usize, config.use_tabs);
-                config.from_kdlfmt_file = true;
-            }
+        if doc
+            .get_arg(Self::USE_TABS_KEY)
+            .and_then(kdl::KdlValue::as_bool)
+            == Some(true)
+        {
+            config.use_tabs = true;
+            config.indent = Self::get_indent(1, true);
+            config.from_kdlfmt_file = true;
+        }
+
+        if let Some(indent_size) = doc
+            .get_arg(Self::INDENT_SIZE_KEY)
+            .and_then(kdl::KdlValue::as_integer)
+        {
+            config.indent = Self::get_indent(indent_size.max(1) as usize, config.use_tabs);
+            config.from_kdlfmt_file = true;
         }
 
         Ok(config)
