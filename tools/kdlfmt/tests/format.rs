@@ -1,58 +1,8 @@
-use std::io::Write;
-
 use predicates::prelude::PredicateBooleanExt;
 
-const BROKEN_V1_CODE: &str = r#"world          {
-      child  "1"
- child                "2"
-   }
-"#;
+mod shared;
 
-const FORMATTED_V1_CODE: &str = r#"world {
-    child "1"
-    child "2"
-}
-"#;
-
-const BROKEN_V2_CODE: &str = r##"world          {
-      child  "3"   option=#true
- child "4"      /-another_option=#nan
-}
-"##;
-
-const FORMATTED_V2_CODE: &str = r#"world {
-    child "3" option=#true
-    child "4" /-another_option=#nan
-
-}
-"#;
-
-const INVALID_V1_CODE: &str = r#""""""""#;
-
-const INVALID_V2_CODE: &str = r#""""""""#;
-
-fn kdlfmt_command(path: Option<&std::path::Path>) -> assert_cmd::Command {
-    let mut cmd = assert_cmd::cargo_bin_cmd!("kdlfmt");
-
-    if let Some(path) = path {
-        cmd.current_dir(path);
-    }
-
-    cmd
-}
-
-fn setup_test_input(dir: &std::path::Path, code: &str) -> std::io::Result<tempfile::NamedTempFile> {
-    let mut b = tempfile::Builder::new();
-
-    b.rand_bytes(12).suffix(".kdl");
-
-    let mut f = b.tempfile_in(dir)?;
-
-    f.write_all(code.as_bytes())?;
-    f.flush()?;
-
-    Ok(f)
-}
+use shared::*;
 
 fn init_command(path: Option<&std::path::Path>) -> assert_cmd::Command {
     let mut cmd = kdlfmt_command(path);
