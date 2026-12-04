@@ -14,15 +14,16 @@ const FORMATTED_V1_CODE: &str = r#"world {
 }
 "#;
 
-const BROKEN_V2_CODE: &str = r#"world          {
-      child  "3"
- child                "4"
-   }
-"#;
+const BROKEN_V2_CODE: &str = r##"world          {
+      child  "3"   option=#true
+ child "4"      /-another_option=#nan
+}
+"##;
 
 const FORMATTED_V2_CODE: &str = r#"world {
-    child "3"
-    child "4"
+    child "3" option=#true
+    child "4" /-another_option=#nan
+
 }
 "#;
 
