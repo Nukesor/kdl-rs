@@ -96,39 +96,43 @@ impl KdlFmtConfig {
     /// - `indent_size`
     /// - `tab_width`
     pub fn get_editorconfig_or_default(&self, path: &Path) -> Self {
-        if !self.from_kdlfmt_file
-            && let Ok(mut properties) = ec4rs::properties_of(path)
-        {
-            properties.use_fallbacks();
-
-            let use_tabs = properties
-                .get::<IndentStyle>()
-                .is_ok_and(|indent_style| matches!(indent_style, IndentStyle::Tabs));
-
-            let indent_size = properties.get::<IndentSize>().map_or(
-                if use_tabs { 1 } else { self.indent.len() },
-                |value| match value {
-                    IndentSize::Value(value) => value,
-                    IndentSize::UseTabWidth => {
-                        if let Ok(TabWidth::Value(value)) = properties.get::<TabWidth>() {
-                            value
-                        } else {
-                            1
-                        }
-                    }
-                },
-            );
-
-            let indent = Self::get_indent(indent_size, use_tabs);
-
-            return Self {
-                use_tabs,
-                indent,
-                from_kdlfmt_file: false,
-            };
+        // If this config was created from a kdlconfig, always use that config.
+        // TODO: We should consider whether we would want to overwrite variables that aren't specified in
+        //  the config with values from an editorconfig.
+        if self.from_kdlfmt_file {
+            return self.clone();
         }
 
-        self.clone()
+        // Return early if no editorconfig can be found.
+        let Ok(mut properties) = ec4rs::properties_of(path) else {
+            return self.clone();
+        };
+
+        properties.use_fallbacks();
+        let use_tabs = properties
+            .get::<IndentStyle>()
+            .is_ok_and(|indent_style| matches!(indent_style, IndentStyle::Tabs));
+
+        let indent_size = match properties.get::<IndentSize>() {
+            Ok(IndentSize::Value(size)) => size,
+            // IN case of `indent_size = tab` defer to `tab_width`.
+            Ok(IndentSize::UseTabWidth) => match properties.get::<TabWidth>() {
+                Ok(TabWidth::Value(width)) => width,
+                _ => 1,
+            },
+            // No indent size is configured.
+            // In the case of tabs, default to `1`
+            Err(_) if use_tabs => 1,
+            Err(_) => self.indent.len(),
+        };
+
+        let indent = Self::get_indent(indent_size, use_tabs);
+
+        Self {
+            use_tabs,
+            indent,
+            from_kdlfmt_file: false,
+        }
     }
 
     pub fn get_formatter_config(&self) -> FormatConfig<'_> {
