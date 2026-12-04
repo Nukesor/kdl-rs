@@ -10,7 +10,6 @@ use crate::{
 };
 
 /// Run the formatting subcommand with the file to format being passed in via stdin.
-///
 // TODO: Add an option that allows writing the formatted output to specific location.
 fn run_from_stdin(args: &FormatCommandArguments, config: &KdlFmtConfig) -> Result<(), KdlFmtError> {
     // Read the file and parse it

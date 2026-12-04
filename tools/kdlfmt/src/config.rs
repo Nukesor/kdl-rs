@@ -104,8 +104,8 @@ impl KdlFmtConfig {
     /// - `tab_width`
     pub fn get_editorconfig_or_default(&self, path: &Path) -> Self {
         // If this config was created from a kdlconfig, always use that config.
-        // TODO: We should consider whether we would want to overwrite variables that aren't specified in
-        //  the config with values from an editorconfig.
+        // TODO: We should consider whether we would want to overwrite variables that aren't
+        // specified in  the config with values from an editorconfig.
         if self.from_kdlfmt_file {
             return self.clone();
         }

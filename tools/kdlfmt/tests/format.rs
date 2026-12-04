@@ -225,7 +225,8 @@ mod auto {
         assert_cmd_snapshot(snapshot_name, &assert);
     }
 
-    /// Make sure that files without kdl extension are also formatted if they're explicitly specified.
+    /// Make sure that files without kdl extension are also formatted if they're explicitly
+    /// specified.
     #[rstest]
     #[case::v1(BROKEN_V1_CODE, FORMATTED_V1_CODE)]
     #[case::v2(BROKEN_V2_CODE, FORMATTED_V2_CODE)]
